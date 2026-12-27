@@ -51,6 +51,26 @@ function initContactForm(){
   });
 }
 
+function initWhatsApp(){
+  const form=document.querySelector('[data-contact-form]');
+  const link=form?.querySelector('[data-whatsapp]');
+  if(!link)return;
+  const start=new URL(link.href);
+  const greeting=start.searchParams.get('text');
+  // Fill the chat from whatever has been typed; an empty form keeps the greeting.
+  const update=()=>{
+    const data=new FormData(form);
+    const name=String(data.get('name')||'').trim();
+    const message=String(data.get('message')||'').trim();
+    const lines=[name?`Hello Treasure, my name is ${name}.`:greeting];
+    if(message)lines.push(`I need: ${data.get('projectType')}`,message.slice(0,2000));
+    link.href=`${start.origin}${start.pathname}?text=${encodeURIComponent(lines.join('\n\n'))}`;
+  };
+  form.addEventListener('input',update);
+  form.addEventListener('reset',()=>setTimeout(update));
+  update();
+}
+
 function initWorkFilters(){
   const bar=document.querySelector('.work-filter-bar');
   const list=document.querySelector('#work-results');
@@ -87,5 +107,6 @@ function initWorkFilters(){
 
 document.addEventListener('DOMContentLoaded',()=>{
   initContactForm();
+  initWhatsApp();
   initWorkFilters();
 });

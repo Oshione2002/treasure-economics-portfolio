@@ -1,6 +1,7 @@
 // Run with Playwright available and a static portfolio server running.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const greeting='https://wa.me/2347025031893?text=Hello%20Treasure%2C%20I%20found%20your%20portfolio%20and%20I%20have%20a%20research%20enquiry.';
 const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
 
 (async()=>{
@@ -18,7 +19,7 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
       await page.goto(new URL('get-in-touch.html',base).href,{waitUntil:'domcontentloaded'});
       assert.equal(await page.locator('a[href="https://formsubmit.co/privacy.pdf"]').count(),0);
       assert.ok(!(await page.locator('[data-contact-form]').textContent()).includes('Submitting shares'));
-      assert.deepEqual(await page.locator('.contact-line').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['mailto:talelume@gmail.com','https://wa.me/2347025031893','tel:+2347025031893']);
+      assert.deepEqual(await page.locator('.contact-line').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['mailto:talelume@gmail.com',greeting,'tel:+2347025031893']);
       const options=await page.locator('select[name="projectType"] option').allTextContents();
       assert.deepEqual(options,['Full research collaboration','Econometric analysis','Literature review and research design','Other enquiry']);
       assert.ok(options.every(option=>!/dashboard/i.test(option)));
@@ -32,6 +33,19 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
     const status=page.locator('[data-form-status]');
     const button=form.locator('[type="submit"]');
     const endpoint='https://api.web3forms.com/submit';
+    const chat=form.getByRole('link',{name:'Send on WhatsApp'});
+    const chatText=async()=>{
+      const link=new URL(await chat.getAttribute('href'));
+      assert.equal(link.origin+link.pathname,'https://wa.me/2347025031893');
+      return link.searchParams.get('text');
+    };
+    assert.equal(await chatText(),new URL(greeting).searchParams.get('text'),'Empty form uses the greeting');
+    await form.locator('[name="name"]').fill('Ada & Co');
+    await form.locator('[name="projectType"]').selectOption('Econometric analysis');
+    await form.locator('[name="message"]').fill('100% of #1\nsecond line');
+    assert.equal(await chatText(),'Hello Treasure, my name is Ada & Co.\n\nI need: Econometric analysis\n\n100% of #1\nsecond line');
+    await form.evaluate(element=>element.reset());
+    await page.waitForFunction(()=>document.querySelector('[data-whatsapp]').href.includes('found%20your%20portfolio'));
     let requests=0;
     let mode='success';
     let release;
@@ -102,6 +116,7 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
     const fallback=await noJs.newPage();
     await fallback.goto(new URL('get-in-touch.html',base).href,{waitUntil:'domcontentloaded'});
     assert.equal(await fallback.locator('form').getAttribute('method'),'POST');
+    assert.equal(await fallback.locator('[data-whatsapp]').getAttribute('href'),greeting);
     assert.equal(await fallback.locator('form').getAttribute('action'),'https://api.web3forms.com/submit');
     const redirect=await fallback.locator('[name="redirect"]').getAttribute('value');
     assert.equal(redirect,await fallback.locator('link[rel="canonical"]').getAttribute('href')+'#sent');
@@ -109,7 +124,7 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
     await fallback.goto(new URL('get-in-touch.html#sent',base).href);
     assert.equal(await fallback.locator('#sent').isVisible(),true,'Confirmation without JavaScript');
     await noJs.close();
-    console.log('PASS direct delivery UI: validation, pending/duplicate guard, success/reset, error retention, rejection, timeout, no navigation, no-JS POST');
+    console.log('PASS WhatsApp message and direct delivery UI: validation, pending/duplicate guard, success/reset, error retention, rejection, timeout, no navigation, no-JS POST');
   }finally{
     await browser.close();
   }

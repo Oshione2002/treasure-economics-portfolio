@@ -69,6 +69,10 @@ submissions are blocked and details are kept if sending fails. Without it, the f
 normally and returns to `get-in-touch.html#sent`. That address must be on the same domain,
 so update it if the site moves. A hidden checkbox filters simple spam bots.
 
+**Send on WhatsApp** opens a chat with +234 702 503 1893 and fills in the visitor's name, need
+and project details from the form, or a short greeting if it is empty. The visitor presses
+send in WhatsApp; nothing passes through this site.
+
 The free plan has a monthly message limit. Do not send confidential research data through
 the form. No submissions are stored in this repository.
 
