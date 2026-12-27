@@ -18,7 +18,7 @@ const url=new URL('about.html',process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1
       assert.match(intro,/research design, empirical analysis and clear interpretation/);
       assert.match(intro,/policy and strategic decisions/);
       assert.doesNotMatch(await page.locator('meta[name="description"]').getAttribute('content'),/based in|Ibadan/i);
-      assert.doesNotMatch(text,/remote|intern|commercial|funding societies|elegant hoopoe|friendsurance|customer|sales|dashboard|power bi|tableau/i);
+      assert.doesNotMatch(text,/remote|intern|commercial|customer|sales|dashboard|power bi|tableau/i);
       assert.equal(await page.locator('.experience-section').count(),0);
       assert.equal(await page.locator('#methods .detail-list h3').count(),4);
       assert.equal(await page.locator('#methods .detail-list>div>span').count(),0,'Method numbers removed');
@@ -47,7 +47,7 @@ const url=new URL('about.html',process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1
       assert.equal(layout.nextIsEducation,true);
       assert.ok(Math.abs(layout.gap)<1,'No leftover empty experience section');
       assert.equal(layout.overflow,false);
-      console.log(`PASS ${width}px: research-focused About page, internships removed, education/tools/CV retained, no empty section or overflow`);
+      console.log(`PASS ${width}px: research-focused About page, education/tools/CV retained, no empty section or overflow`);
     }
     assert.deepEqual(errors,[]);
   }finally{

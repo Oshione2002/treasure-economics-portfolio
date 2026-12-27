@@ -214,5 +214,5 @@ from `assets/fonts/` under the SIL Open Font License; the licence files sit besi
 Schibsted Grotesk has no naira sign, so ₦ falls back to a system font.
 
 `assets/social-preview.png` (1200 x 630) is the image shown when a page is shared. Canonical
-and sharing addresses use `https://treasure-economics.vercel.app/`.
+and sharing addresses use `https://treasurealelume.vercel.app/`.
 If the site moves, update them on every page; `tests/site-shell.cjs` holds the same address.
