@@ -1,11 +1,11 @@
 # Treasure Alelume - Economics Research Portfolio
 
-An editorial, evidence-led static portfolio built with plain HTML, CSS and JavaScript.
+A static portfolio that leads with what each study found. Plain HTML, CSS and JavaScript, no build step.
 
 ## Main pages
 
-- `index.html` - profile and featured work
-- `research.html` - selected research and articles
+- `index.html` - headline chart, four findings, thesis and collaborations
+- `research.html` - all nine works with finding, data and method
 - `about.html` - research biography, methods, tools and education
 - `get-in-touch.html` - email/phone contact and enquiry form
 - `work-*.html` - three Research abstract pages and one expanded Article page
@@ -14,16 +14,15 @@ An editorial, evidence-led static portfolio built with plain HTML, CSS and JavaS
 
 The work pages distinguish Treasure's undergraduate thesis, Research collaborations and collaborative Article and do not claim that any work is peer reviewed or published. Full collaborative manuscripts are intentionally not distributed through the site.
 
-## Abstract pages
+## Research pages
 
-The three Research pages use a shared title/type header and a single, readable abstract section,
-followed by links back to Work and onward to the next piece. There are no case-study
-statistics, contents navigation or separate analysis sections. Existing page URLs and
-old section fragments still resolve; their invisible anchors now lead to the abstract.
-The back link reads "Back to All Research" and returns to the complete Research list.
-The monetary-policy Article uses the expanded reading layout documented below.
+The three Research pages open with the study's key facts (period, focus, method), then
+one readable abstract, the confirmed contribution and a link to the next piece. The
+thesis page also lists the direction of each main relationship; those directions come
+from its abstract. Old section fragments still resolve through invisible anchors, and
+the back link returns to the full Work list.
 
-All four work pages include the user-confirmed contribution:
+All four `work-*.html` pages include the user-confirmed contribution:
 "Literature review, methodology and econometric analysis."
 
 The thesis abstract is copied from its original PDF. ECOWAS and public-debt
@@ -31,11 +30,8 @@ summaries were drafted from the previous case-study content; their source PDFs
 do not contain abstracts. Do not invent or label those summaries as verbatim.
 Keep methodological caveats separate from the source abstracts.
 
-Future articles use the `article-detail-page` structure documented below,
-with Article / Personal or Article / Collaboration
-as the type. Add contribution details only when Treasure confirms them; add publication
-details and links only when verified. Omit unavailable sections rather than placeholders.
-Do not create additional article entries until real content is supplied.
+Add contribution details only when Treasure confirms them; add publication details and
+links only when verified. Omit unavailable sections rather than placeholders.
 
 ## Local preview
 
@@ -45,30 +41,21 @@ python -m http.server 8001
 
 Open `http://localhost:8001`.
 
-## Work categories
+## Work list and filters
 
-Work-page filters discover categories from `.work-card` entries inside `#work-results`.
-Each card declares `data-work-type` and `data-work-subtype`:
+Each `.work-card` inside `#work-results` declares `data-work-type` (`article` or
+`research`) and `data-work-subtype` (`personal` or `collaboration`). To add a work, copy
+a card and fill in its title, one-sentence finding, type, data and method, then update
+the counts written on the pages ("nine").
 
-| Type | Subtypes |
-| --- | --- |
-| `research` | `personal`, `collaboration` |
-| `article` | `personal`, `collaboration` |
+There are two independent filter groups: type (All, Articles, Research) and who did the
+work (Everyone, Solo, Collaborations). The page opens on everything. `?type=article` and
+`?type=research` open on that type. A status line shows how many works match, and a
+message appears when none do. Current counts are Research 3 (Solo 1, Collaborations 2)
+and Articles 6 (Solo 5, Collaborations 1).
 
-Keep the existing title-and-description card structure when adding work (no side numbers or labels). For example,
-a future personal article card starts with `<article class="work-card" data-work-type="article" data-work-subtype="personal">`.
-Both types display Personal and Collaborations filters. The existing thesis is Personal;
-ECOWAS and public debt are Research / Collaborations; monetary policy is Article / Collaboration.
-Current counts are Research 3 (Personal 1, Collaborations 2) and Articles 6 (Personal 5, Collaborations 1).
-Publication status is not a filter.
-The first article automatically reveals Articles and its populated ownership filters; empty
-categories stay hidden. Do not add placeholder cards just to expose a category.
-
-Filters reset to Research / All Research on reload (or the first populated type if
-there is no research). Explicit `?type=article` links select All Articles.
-Without JavaScript, controls stay hidden and all cards remain visible.
-The full-width filter bar sticks below the site navigation while scrolling through
-the work list, with its offset following the header height at each viewport size.
+Without JavaScript the controls stay hidden and all works remain visible. The filter bar
+sticks below the navigation on wider screens and scrolls away on phones.
 
 ## Contact delivery
 
@@ -88,31 +75,26 @@ is also included. There is no automatic retry or visitor autoresponder.
 FormSubmit documents a 30-day submission archive. Do not send confidential research
 data through this form. No submissions are stored in this repository.
 
-## Browser checks
+## Checks
 
-With Playwright available to Node, run the browser tests against the local server:
+With Playwright available to Node and the local server running:
 
 ```bash
+node tests/site-shell.cjs          # links, metadata, navigation on all 16 routes
+node tests/home-hero.cjs           # homepage, and chart values against the article table
 node tests/work-filters.cjs
 node tests/about-page.cjs
-node tests/contact-ui.cjs
-node tests/abstract-pages.cjs
+node tests/contact-ui.cjs          # mocks delivery; never sends real email
+node tests/article-details.cjs     # also run by abstract-pages.cjs
 node tests/original-abstracts.cjs
+node tests/portfolio-articles.cjs
+node tests/theme.cjs
 ```
 
 The default test URL is `http://127.0.0.1:8003/research.html`; set `PORTFOLIO_TEST_URL`
-to use another local port or the deployed page. `PORTFOLIO_BROWSER` defaults to `msedge`
-and can be set to `chrome`. The tests cover desktop, tablet, 390px mobile, keyboard
-controls, CSS support, left-aligned titles, original order, reload defaults, and JavaScript-off/load-failure
-fallbacks. Article fixtures are injected only into isolated browser responses and are
-never written to the portfolio. Screenshots are saved in the system temporary directory.
-The About-page checks confirm the research-focused content, education and CV link,
-and the removal of commercial internships without leaving an empty section.
-Contact checks cover text-width email/phone underlines and research-focused form options.
-They also mock delivery responses to test validation, success, activation, failures,
-timeouts and duplicate prevention without sending real email.
-Article-page checks cover the reading layout, qualified findings, type labels,
-working navigation and old section fragments, mobile readability and JavaScript-off access.
+to use another port or the deployed page. `PORTFOLIO_BROWSER` defaults to `msedge` and
+can be set to `chrome`. The tests cover desktop, tablet and phone widths, keyboard use,
+and JavaScript-off and script-failure fallbacks.
 
 ## Expanded article detail pages
 
@@ -138,7 +120,7 @@ abstract text before replacing those summaries.
 
 Use a native `.article-contents` navigation linking to the existing section IDs.
 It sticks below the site header on desktop; below 900px an enhanced sticky section
-selector replaces it. The active link uses `aria-current="location"`; scrolling,
+selector replaces it. On phones the header scrolls away and the selector sits at the top. The active link uses `aria-current="location"`; scrolling,
 anchor clicks and the selector keep the current section in sync. Header and mobile
 bar heights determine the sticky and bookmark offsets. Without JavaScript or when
 the script fails, readable sections and native contents links remain available.
@@ -155,8 +137,8 @@ resizing, category navigation, and JavaScript-off/script-failure fallbacks.
 ## October 2026 personal articles
 
 Five reviewed portfolio manuscripts are published as `article-*.html` under
-Articles / Personal. Current work counts are Research 3 (Personal 1,
-Collaborations 2) and Articles 6 (Personal 5, Collaborations 1).
+Articles / Solo. Current work counts are Research 3 (Solo 1,
+Collaborations 2) and Articles 6 (Solo 5, Collaborations 1).
 
 The electricity, food-price/nutrition, graduate-mismatch, minimum-wage and GenAI
 articles retain the latest approved portfolio prose, source tables, charts,
@@ -175,10 +157,20 @@ Table 4 and M09 Tables 3 and 6 are displayed as <0.001. M04 Limitations explicit
 states repeated-cross-section, benchmark, earnings-sample and non-causal limits.
 Model estimates are not rerun or changed.
 
+Later website-only edits: M09 tables write ₦70,000 instead of N70,000 or N70000; the M04
+title reads "Are Nigerian graduates in jobs that use their qualifications?"; one use of
+"labor" in the M02 text is now "labour"; and two drafting notes about which tables were
+included were removed from M09 and P08. M09 Figure 1 is redrawn as an inline SVG from the
+values in M09 Table 1, spaced by calendar quarter so the missing Q4 2023 is visible. Its
+original Stata PNG is unchanged and linked from the caption.
+
+Every article opens with a short brief (the question, the finding, what it can't show) and
+its key facts, above the unchanged article text.
+
 These pages reuse `article-detail.js` for sticky contents and mobile section
-selection, with isolated table/figure styles in `assets/portfolio-articles.css`.
+selection, with table and figure styles in `assets/article-detail.css`.
 All source tables remain semantic, keyboard-scrollable and readable without
-JavaScript. The 31 data tables and 19 published charts come from the reviewed documents,
+JavaScript. The 31 data tables and 19 chart files come from the reviewed documents,
 not redrawn with invented data. The M02 dietary-diversity chart shows both visits.
 
 All five personal articles include every table and chart from their corresponding
@@ -204,20 +196,23 @@ one icon-only native button to the navigation after DOM initialization. Clicking
 cycles Monitor (System) -> Sun (Light) -> Moon (Dark) -> Monitor. There is no visible
 label or dropdown. A dynamic accessible name and tooltip state the current mode
 and the next action; native Enter/Space activation and a 44px target are retained.
-On mobile, the button is inside the existing navigation menu. System is the
+The navigation, including this button, is always visible on phones. System is the
 default; explicit choices persist in localStorage and sync across tabs. OS theme
 changes are followed only in System mode. Invalid or unavailable storage never
 prevents reading or switching. Without JavaScript, the original light site remains
 readable and no non-functional theme button is shown.
 
-The warm-charcoal dark palette changes neutral surfaces, text and borders only.
-The original orange and blue palette is retained. The name highlight keeps its
-paper backing; research/article type labels have no box or extra padding and use
-the existing lighter orange on dark surfaces. Light-mode labels are unchanged.
-Text on orange buttons is dark for contrast. Blue sections and source
-charts/photos are not recoloured.
-The shared theme overlay does not change article data, filtering or sticky offsets.
+Colours are CSS variables defined at the top of `assets/styles.css`; `assets/theme.css`
+only gives them dark values and must stay the last stylesheet. Source charts and photos
+are never recoloured. `tests/theme.cjs` checks theme behaviour and that every text colour
+pair reaches 4.5:1 contrast in both modes.
 
-Run `node tests/theme.cjs` for preference, OS-change, cross-tab, blocked-storage,
-early-initialization, route-loading and brand-colour checks. Existing portfolio
-tests continue to verify all 31 full-paper tables and 19 source chart images.
+## Fonts and sharing image
+
+Schibsted Grotesk (headings and interface) and Source Serif 4 (long reading) are served
+from `assets/fonts/` under the SIL Open Font License; the licence files sit beside them.
+Schibsted Grotesk has no naira sign, so ₦ falls back to a system font.
+
+`assets/social-preview.png` (1200 x 630) is the image shown when a page is shared. Canonical
+and sharing addresses use `https://oshione2002.github.io/treasure-economics-portfolio/`.
+If the site moves, update them on every page; `tests/site-shell.cjs` holds the same address.

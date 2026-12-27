@@ -24,7 +24,7 @@ async function settled(page,id){
 }
 async function visibleHeading(page,id){
   const y=await page.locator('#'+id+' h2').evaluate(node=>node.getBoundingClientRect().top);
-  const offset=await page.evaluate(()=>document.querySelector('.site-header').getBoundingClientRect().height+document.querySelector('[data-article-mobile]').getBoundingClientRect().height);
+  const offset=await page.evaluate(()=>Math.max(0,document.querySelector('.site-header').getBoundingClientRect().bottom)+document.querySelector('[data-article-mobile]').getBoundingClientRect().height);
   assert.ok(y>=offset-2&&y<900,`Visible ${id} heading: ${y}, offset ${offset}`);
 }
 (async()=>{
@@ -46,7 +46,9 @@ async function visibleHeading(page,id){
       assert.equal(await page.locator('h1').textContent(),title);
       assert.equal(await page.title(),title+' | Treasure Alelume');
       assert.equal(await page.locator('h1').evaluate(node=>getComputedStyle(node).textTransform),'none');
-      assert.equal(await page.locator('.article-detail-meta').textContent(),'Article · Collaboration');
+      assert.equal(await page.locator('.page-intro').textContent(),'Article, collaboration');
+      assert.deepEqual(await page.locator('.brief h2').allTextContents(),['The question','The finding','What it can’t show']);
+      assert.match(await page.locator('.brief').textContent(),/Not settled/,'The unresolved long-run result is stated before the abstract');
       assert.deepEqual(await page.locator('.article-detail-copy h2').allTextContents(),headings);
       assert.equal(await page.locator('#abstract>p').count(),1);
       assert.equal(await page.locator('#abstract>p').textContent(),abstract);
@@ -55,9 +57,8 @@ async function visibleHeading(page,id){
       assert.doesNotMatch(await page.locator('main').textContent(),/coming soon|placeholder|not peer reviewed|unpublished research/i);
       assert.match(await page.locator('#limitations').textContent(),/require verification/);
       const geometry=await page.locator('.article-detail-copy').evaluate(copy=>({width:copy.clientWidth,font:parseFloat(getComputedStyle(copy).fontSize),overflow:document.documentElement.scrollWidth>innerWidth,left:copy.getBoundingClientRect().left,title:document.querySelector('h1').getBoundingClientRect().left}));
-      assert.ok(geometry.width<=832&&geometry.font>=17);assert.equal(geometry.overflow,false);assert.ok(Math.abs(geometry.left-geometry.title)<1);
+      assert.ok(geometry.width<=832&&geometry.font>=17);assert.equal(geometry.overflow,false);if(width<=900)assert.ok(Math.abs(geometry.left-geometry.title)<1);
       const ids=await page.locator('[id]').evaluateAll(nodes=>nodes.map(node=>node.id));assert.equal(ids.length,new Set(ids).size);
-      assert.equal(await page.locator('.site-footer span').nth(1).textContent(),'Economics research & analysis');
       if(width>900){
         assert.equal(await page.locator('.article-contents').isVisible(),true);
         assert.equal(await page.locator('[data-article-mobile]').isVisible(),false);
@@ -74,7 +75,7 @@ async function visibleHeading(page,id){
         assert.equal(await page.locator('.article-contents').isVisible(),false);
         const selector=page.locator('#article-section-select');assert.equal(await selector.isVisible(),true);
         await selector.selectOption('background');await settled(page,'background');await visibleHeading(page,'background');
-        const bar=await page.locator('[data-article-mobile]').boundingBox();const header=await page.locator('.site-header').boundingBox();assert.ok(Math.abs(bar.y-header.height)<2);
+        const bar=await page.locator('[data-article-mobile]').boundingBox();const header=await page.locator('.site-header').evaluate(node=>Math.max(0,node.getBoundingClientRect().bottom));assert.ok(Math.abs(bar.y-header)<2);
         assert.ok(await selector.evaluate(node=>node.getBoundingClientRect().height)>=44);
         await selector.selectOption('discussion');await settled(page,'discussion');await visibleHeading(page,'discussion');
       }
@@ -96,17 +97,17 @@ async function visibleHeading(page,id){
     await page.setViewportSize({width:390,height:900});
     await page.waitForFunction(()=>parseFloat(getComputedStyle(document.body).getPropertyValue('--article-mobile-height'))>=60);
     await page.locator('#article-section-select').selectOption('article-focus');await settled(page,'article-focus');await visibleHeading(page,'article-focus');
-    await page.getByRole('button',{name:'Toggle navigation'}).click();assert.equal(await page.getByRole('link',{name:'About',exact:true}).isVisible(),true);await page.getByRole('button',{name:'Toggle navigation'}).click();
+    assert.equal(await page.locator('.nav-links').getByRole('link',{name:'About',exact:true}).isVisible(),true);
     await page.locator('.back-link').click();
     await page.waitForFunction(()=>document.querySelector('[data-filter-type="article"]').getAttribute('aria-pressed')==='true');
-    assert.equal(await page.locator('.work-card:visible').count(),6);assert.equal(await page.locator('.work-card:visible h2 a').first().getAttribute('href'),file);
-    await page.goto(new URL('research.html',base).href);assert.equal(await page.locator('[data-filter-type="research"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.work-card:visible').count(),3);
+    assert.equal(await page.locator('.work-card:visible').count(),6);assert.equal(await page.locator(`.work-card:visible h2 a[href="${file}"]`).count(),1);
+    await page.goto(new URL('research.html',base).href);assert.equal(await page.locator('[data-filter-type="all"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.work-card:visible').count(),9);
     for(const javaScriptEnabled of [false,true]){
       const context=await browser.newContext({javaScriptEnabled,viewport:{width:390,height:900},reducedMotion:'reduce'});const fallback=await context.newPage();
       if(javaScriptEnabled)await fallback.route('**/assets/article-detail.js',route=>route.abort());
       await fallback.goto(new URL(file,base).href);assert.equal(await fallback.locator('.article-detail-copy>section').count(),6);assert.equal(await fallback.locator('.article-contents').isVisible(),true);assert.equal(await fallback.locator('[data-article-mobile]').isVisible(),false);
       await fallback.locator('.article-contents a[href="#background"]').click();await settled(fallback,'background');await visibleHeading(fallback,'background');assert.equal(await fallback.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await context.close();
     }
-    assert.deepEqual(errors,[]);console.log('PASS resizing, mobile menu, All Articles return, default Research filter, no-JS/script-failure access and no runtime errors');
+    assert.deepEqual(errors,[]);console.log('PASS resizing, always-visible menu, article-list return, default Work filter, no-JS/script-failure access and no runtime errors');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

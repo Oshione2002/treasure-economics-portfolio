@@ -10,6 +10,8 @@
     const links=Array.from(contents.querySelectorAll('a[href^="#"]'));
     const sections=links.map(link=>document.getElementById(link.hash.slice(1)));
     if(!links.length||sections.some(section=>!section))return;
+    // On phones the header scrolls away, so it takes no room above a section.
+    const headerHeight=()=>getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height:0;
     let frame=null;
     function setActive(id){
       links.forEach(link=>{
@@ -19,11 +21,11 @@
       select.value=id;
     }
     function offsets(){
-      root.style.setProperty('--article-header-height',`${header.getBoundingClientRect().height}px`);
+      root.style.setProperty('--article-header-height',`${headerHeight()}px`);
       root.style.setProperty('--article-mobile-height',`${mobile.getBoundingClientRect().height}px`);
     }
     function update(){
-      const threshold=header.getBoundingClientRect().height+mobile.getBoundingClientRect().height+27;
+      const threshold=headerHeight()+mobile.getBoundingClientRect().height+27;
       let active=sections[0];
       for(const section of sections){if(section.getBoundingClientRect().top<=threshold)active=section;}
       if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3)active=sections[sections.length-1];

@@ -11,34 +11,21 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
       await page.setViewportSize({width,height:900});
       for(const file of ['index.html','research.html']){
         await page.goto(new URL(file,base).href,{waitUntil:'domcontentloaded'});
-        const links=await page.locator('.contact-layout a').evaluateAll(elements=>elements.map(link=>{
-          const text=document.createRange();
-          text.selectNodeContents(link);
-          return {
-            width:link.getBoundingClientRect().width,
-            textWidth:text.getBoundingClientRect().width,
-            border:getComputedStyle(link).borderBottomWidth,
-            href:link.getAttribute('href'),
-          };
-        }));
-        assert.equal(links.length,2);
-        links.forEach(link=>{
-          assert.ok(Math.abs(link.width-link.textWidth)<2,'Contact underline follows text width');
-          assert.equal(link.border,'1px');
-          assert.match(link.href,/^(mailto:|tel:)/);
-        });
+        assert.equal(await page.locator('.contact-strip').getByRole('link',{name:'Contact me'}).getAttribute('href'),'get-in-touch.html');
+        assert.deepEqual(await page.locator('.footer-links a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['mailto:talelume@gmail.com','tel:+2347025031893']);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
       }
       await page.goto(new URL('get-in-touch.html',base).href,{waitUntil:'domcontentloaded'});
       assert.equal(await page.locator('a[href="https://formsubmit.co/privacy.pdf"]').count(),0);
       assert.ok(!(await page.locator('[data-contact-form]').textContent()).includes('Submitting shares'));
+      assert.deepEqual(await page.locator('.contact-line').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['mailto:talelume@gmail.com','https://wa.me/2347025031893','tel:+2347025031893']);
       const options=await page.locator('select[name="projectType"] option').allTextContents();
       assert.deepEqual(options,['Full research collaboration','Econometric analysis','Literature review and research design','Other enquiry']);
       assert.ok(options.every(option=>!/dashboard/i.test(option)));
       await page.locator('select[name="projectType"]').selectOption({label:'Econometric analysis'});
       assert.equal(await page.locator('select[name="projectType"]').inputValue(),'Econometric analysis');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
-      console.log(`PASS ${width}px: contact underlines match text; privacy note and Data analysis removed; remaining options work; no overflow`);
+      console.log(`PASS ${width}px: contact link and details present; form options work; no overflow`);
     }
     const form=page.locator('[data-contact-form]');
     const status=page.locator('[data-form-status]');

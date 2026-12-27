@@ -98,33 +98,20 @@ for(const page of pages){
   assert.doesNotMatch(script,/\b(?:async|defer)\b/,'No wrong-theme flash');
   assert.ok(html.lastIndexOf('<link rel="stylesheet"')===html.lastIndexOf('<link rel="stylesheet" href="assets/theme.css"'),page);
 }
-assert.doesNotMatch(css,/--(?:signal|blue|white)\s*:/,'Brand colours must not be overridden');
 assert.doesNotMatch(css,/(?:^|[;{\s])filter\s*:|mix-blend-mode\s*:/,'Never invert chart or portrait pixels');
-assert.match(css,/\.site-footer\{background:#131412\}/);
-assert.match(css,/\.nav-shell\.open \.theme-toggle/);
 assert.doesNotMatch(source,/data-theme-select|createElement\('(?:label|select|option)'\)/);
-assert.doesNotMatch(css,/\.theme-control/);
-assert.match(css,/\.theme-toggle[^}]*width:44px/);
-assert.match(css,/\.nav-links \.nav-contact\{font-weight:700\}/,'Contact navigation label is bold in both themes');
-assert.match(css,/body \.button-row\{display:flex;flex-wrap:wrap;align-items:flex-start\}/,'Action rows wrap instead of becoming a full-width mobile grid');
-assert.match(css,/\.button-row>\.button\{flex:0 1 auto;width:auto;min-width:0;max-width:100%;overflow-wrap:anywhere\}/,'Buttons fit their labels without growing across the row');
-assert.match(css,/html\[data-theme="dark"\] \.about-name\{background:transparent;padding:0;color:#ff866e\}/,'About name stays orange without a pale background');
-assert.match(css,/min-height:44px/);
-assert.match(css,/@media\(max-width:760px\)/);
-assert.match(css,/html\[data-theme="dark"\] \.article-detail-meta,\s*html\[data-theme="dark"\] \.abstract-meta,\s*html\[data-theme="dark"\] \.research-post-meta\{display:block;background:transparent;padding:0;color:#ff866e\}/,'Research/article type labels have no pale box or badge padding');
-for(const value of ['#20211f','#282922','#f2efe7','#b4b2a7','#515149'])assert.ok(css.includes(value));
 const styles=fs.readFileSync(path.join(root,'assets/styles.css'),'utf8');
-assert.match(styles,/\.wordmark strong\{[^}]*font-size:21px/,'Use the smaller Work-page wordmark size everywhere');
-assert.doesNotMatch(styles,/\.home-page \.wordmark strong/,'No larger homepage wordmark exception');
-assert.match(styles,/--signal:#e24d2f/);assert.match(styles,/--blue:#244d73/);
-for(const orange of ['#ff866e','#ffb5a6','#a93822','#9c3d29'])assert.ok(styles.includes(orange));
-console.log('PASS all 16 routes load the overlay last, brand shades are unchanged, source images are not filtered and mobile controls retain 44px targets');
+assert.match(styles,/\.theme-toggle\{[^}]*width:44px/);
+console.log('PASS all 16 routes load the overlay last, source images are not filtered and the control keeps a 44px target');
 function luminance(hex){const c=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];}
 function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
-for(const [label,foreground,background] of [
-  ['dark body','#deddd5','#282922'],['dark secondary','#b4b2a7','#282922'],['dark headings','#f2efe7','#20211f'],
-  ['orange button text','#131412','#e24d2f'],['original orange labels','#a93822','#f3f0e8'],['original blue panel','#ffffff','#244d73'],
-  ['unboxed dark type labels','#ff866e','#282922'],
-  ['unboxed dark About name','#ff866e','#282922'],
-])assert.ok(contrast(foreground,background)>=4.5,label+' contrast '+contrast(foreground,background));
-console.log('PASS principal dark-theme text, unchanged orange buttons, original deep-orange labels and blue-panel contrast');
+const tokens=block=>Object.fromEntries([...block.matchAll(/--([\w-]+):(#[0-9a-f]{3,6})\b/g)].map(([,name,value])=>[name,value.length===4?'#'+[...value.slice(1)].map(c=>c+c).join(''):value]));
+const light=tokens(styles.match(/:root\{[\s\S]*?\}/)[0]);
+const dark={...light,...tokens(css.match(/:root\[data-theme="dark"\]\{[\s\S]*?\}/)[0])};
+for(const [mode,colours] of Object.entries({light,dark})){
+  for(const [foreground,background] of [['ink','bg'],['muted','bg'],['link','bg'],['ink','panel'],['muted','panel'],['link','panel'],['band-ink','band'],['band-muted','band'],['band-ink','accent']]){
+    const ratio=contrast(colours[foreground],colours[background]);
+    assert.ok(ratio>=4.5,`${mode} ${foreground} on ${background}: ${ratio}`);
+  }
+}
+console.log('PASS text contrast is at least 4.5:1 for every colour pair in light and dark');
