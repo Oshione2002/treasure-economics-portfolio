@@ -9,7 +9,7 @@ A static portfolio that leads with what each study found. Plain HTML, CSS and Ja
 - `about.html` - research biography, methods, tools and education
 - `get-in-touch.html` - email/phone contact and enquiry form
 - `work-*.html` - three Research abstract pages and one expanded Article page
-- `article-*.html` - five personal articles with tables, figures and sticky contents
+- `article-*.html` - five short article summaries, each with a button to request the full paper
 - `assets/Treasure-Alelume-CV.pdf` - downloadable CV
 
 The work pages distinguish Treasure's undergraduate thesis, Research collaborations and collaborative Article and do not claim that any work is peer reviewed or published. Full collaborative manuscripts are intentionally not distributed through the site.
@@ -82,7 +82,7 @@ With Playwright available to Node and the local server running:
 
 ```bash
 node tests/site-shell.cjs          # links, metadata, navigation on all 16 routes
-node tests/home-hero.cjs           # homepage, and chart values against the article table
+node tests/home-hero.cjs           # homepage, and chart values against the full paper
 node tests/work-filters.cjs
 node tests/about-page.cjs
 node tests/contact-ui.cjs          # mocks delivery; never sends real email
@@ -141,53 +141,38 @@ Five reviewed portfolio manuscripts are published as `article-*.html` under
 Articles / Solo. Current work counts are Research 3 (Solo 1,
 Collaborations 2) and Articles 6 (Solo 5, Collaborations 1).
 
-The electricity, food-price/nutrition, graduate-mismatch, minimum-wage and GenAI
-articles retain the latest approved portfolio prose, source tables, charts,
-references and methodological caveats. All five use the 17 October shared-outline
-editions: M01 and M04 Shared Outline, M02 All Tables Figures, M09 All Full Research
-Tables and Charts, and P08 All Tables Charts. Every article has eight main sections:
-Introduction, Research question, Data and methodology, Findings and discussion,
-Implications, Limitations, Conclusion, and References. Original section bookmarks
-remain available through anchor aliases. No abstract is fabricated.
+Each `article-*.html` page is a summary of about 800 words, not the full paper. It has six
+sections (Introduction, Method, Findings, Limitations, Conclusion, References), one table
+and one or two charts. Old section links still work through anchor aliases. Every page
+opens with a short brief (the question, the finding, what it can't show) and key facts.
 
-Three editorial corrections are applied on the website only; source Word files
-are unchanged. P08 Table 4 identifies separate sample and household-cluster counts
-for exposure (4,734 / 3,682), weekly hours (4,530 / 3,561) and earnings
-(2,025 / 1,632, restricted to 2024 Q3–Q4). Rounded p-values of 0.000 in P08
-Table 4 and M09 Tables 3 and 6 are displayed as <0.001. M04 Limitations explicitly
-states repeated-cross-section, benchmark, earnings-sample and non-causal limits.
-Model estimates are not rerun or changed.
+| Page | Charts from the paper | Table from the paper |
+|---|---|---|
+| Electricity | Figures 1 and 3 | Table 4 |
+| Food prices | Figure 4 | Table 3 |
+| Graduate mismatch | Figures 1 and 3 | Table 5 |
+| Minimum wage | Figures 1 and 2 | Table 3 |
+| AI and graduate jobs | Figures 2 and 3 | Table 4 |
 
-Later website-only edits: M09 tables write ₦70,000 instead of N70,000 or N70000; the M04
-title reads "Are Nigerian graduates in jobs that use their qualifications?"; one use of
-"labor" in the M02 text is now "labour"; and two drafting notes about which tables were
-included were removed from M09 and P08. M09 Figure 1 is redrawn as an inline SVG from the
-values in M09 Table 1, spaced by calendar quarter so the missing Q4 2023 is visible. Its
-original Stata PNG is unchanged and linked from the caption.
+Charts and tables are renumbered on the page. Every chart is an inline SVG (`.chart` in
+`assets/styles.css`) that uses the site's fonts and colours in light and dark mode. Values
+come from the papers' tables and text and from the Stata results files, never from reading
+the pictures. The food-price intervals for the earlier basket were recalculated from the
+analysis dataset with the paper's own model, which also reproduces the published estimates.
+The first minimum-wage chart still links to its original Stata version.
 
-Every article opens with a short brief (the question, the finding, what it can't show) and
-its key facts, above the unchanged article text.
+**Request full paper** appears at the top and end of each page. It opens
+`get-in-touch.html?paper=<article>`, which fills in the enquiry type and the paper's title
+for both the form and WhatsApp. Titles are listed in `fullPapers` in `assets/site.js`.
+Papers are sent by hand; no paper is stored on the site.
 
-These pages reuse `article-detail.js` for sticky contents and mobile section
-selection, with table and figure styles in `assets/article-detail.css`.
-All source tables remain semantic, keyboard-scrollable and readable without
-JavaScript. The 31 data tables and 19 chart files come from the reviewed documents,
-not redrawn with invented data. The M02 dietary-diversity chart shows both visits.
+Table cells match the full papers. Website-only differences: p-values of
+0.000 show as <0.001, the minimum-wage tables write ₦70,000, and the AI table gives separate
+sample sizes for each model. `tests/portfolio-full-paper-manifest.json` records the full set,
+and `node tests/portfolio-articles.cjs` checks the kept tables against it.
 
-All five personal articles include every table and chart from their corresponding
-full papers: M01 7 tables / 3 charts, M02 5 / 4, M04 8 / 3, M09 7 / 5, and P08 4 / 4.
-M01 and M04 use the unabridged full-paper tables, including sample construction,
-variable definitions and appendix tables, with original numbering and notes.
-Appendix tables sit beside the relevant discussion within the eight-section layout.
-The full-paper table grid and chart hashes are recorded in
-`tests/portfolio-full-paper-manifest.json`; the static checks verify actual table
-cells, rows, columns, source notes and image bytes rather than relying on counts.
-
-Only the article text and embedded aggregate figures are published. Word files,
-full academic manuscripts, household/firm datasets, Stata logs, scripts and ZIP
-replication packages stay outside the public repository. No publication or
-peer-review status is asserted. Run `node tests/portfolio-articles.cjs` for source
-structure, asset, category, navigation and confidentiality-boundary checks.
+Word files, full papers, datasets, Stata logs and replication packages stay outside the
+public repository. No publication or peer-review status is asserted.
 
 ## Light and dark appearance
 
@@ -204,8 +189,7 @@ prevents reading or switching. Without JavaScript, the original light site remai
 readable and no non-functional theme button is shown.
 
 Colours are CSS variables defined at the top of `assets/styles.css`; `assets/theme.css`
-only gives them dark values and must stay the last stylesheet. Source charts and photos
-are never recoloured. `tests/theme.cjs` checks theme behaviour and that every text colour
+only gives them dark values and must stay the last stylesheet. Photos are never recoloured. `tests/theme.cjs` checks theme behaviour and that every text colour
 pair reaches 4.5:1 contrast in both modes.
 
 ## Fonts and sharing image

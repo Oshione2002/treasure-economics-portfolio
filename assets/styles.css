@@ -93,6 +93,17 @@ p{text-wrap:pretty}
 .chart .dot{fill:var(--chart-line);stroke:var(--bg);stroke-width:2}
 .chart .dot-last{fill:var(--chart-mark)}
 .chart .hit{fill:transparent}
+.chart .dot-ref{fill:var(--bg);stroke:var(--chart-line);stroke-width:4}
+.chart .bar{fill:var(--chart-soft)}
+.chart .bar-key{fill:var(--chart-line)}
+.chart .bar-mark{fill:var(--chart-mark)}
+.chart .name{font-weight:700}
+.chart .num{font-weight:600}
+.chart .zero{stroke:var(--muted);stroke-width:2}
+.chart .join{stroke:var(--chart-rest);stroke-width:6}
+.chart .ci{stroke:var(--chart-mid);stroke-width:4;stroke-linecap:round}
+.chart .ci-key{stroke:var(--chart-mark)}
+.chart .ci-bar{stroke:var(--ink);stroke-width:3}
 .chart-note{font-size:15px;color:var(--muted)}
 
 /* Home */

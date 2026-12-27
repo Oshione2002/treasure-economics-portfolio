@@ -21,7 +21,7 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
       assert.ok(!(await page.locator('[data-contact-form]').textContent()).includes('Submitting shares'));
       assert.deepEqual(await page.locator('.contact-line').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['mailto:talelume@gmail.com',greeting,'tel:+2347025031893']);
       const options=await page.locator('select[name="projectType"] option').allTextContents();
-      assert.deepEqual(options,['Full research collaboration','Econometric analysis','Literature review and research design','Other enquiry']);
+      assert.deepEqual(options,['Full research collaboration','Econometric analysis','Literature review and research design','Full paper request','Other enquiry']);
       assert.ok(options.every(option=>!/dashboard/i.test(option)));
       await page.locator('select[name="projectType"]').selectOption({label:'Econometric analysis'});
       assert.equal(await page.locator('select[name="projectType"]').inputValue(),'Econometric analysis');
@@ -46,6 +46,20 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
     assert.equal(await chatText(),'Hello Treasure, my name is Ada & Co.\n\nI need: Econometric analysis\n\n100% of #1\nsecond line');
     await form.evaluate(element=>element.reset());
     await page.waitForFunction(()=>document.querySelector('[data-whatsapp]').href.includes('found%20your%20portfolio'));
+    for(const slug of ['electricity-reliability-small-firms','food-prices-household-nutrition','graduate-qualification-mismatch','minimum-wage-employment-informality','generative-ai-graduate-jobs']){
+      await page.goto(new URL(`article-${slug}.html`,base).href,{waitUntil:'domcontentloaded'});
+      const paper=await page.locator('.paper-request cite').textContent();
+      await page.locator('.paper-request').getByRole('link',{name:'Request full paper'}).click();
+      await page.waitForURL('**/get-in-touch.html?paper='+slug);
+      assert.equal(await form.locator('[name="projectType"]').inputValue(),'Full paper request');
+      assert.equal(await form.locator('[name="message"]').inputValue(),`Please send me the full paper: “${paper}”`);
+      assert.ok((await chatText()).endsWith(`I need: Full paper request\n\nPlease send me the full paper: “${paper}”`));
+    }
+    for(const query of ['?paper=unknown','?paper=constructor','']){
+      await page.goto(new URL('get-in-touch.html'+query,base).href,{waitUntil:'domcontentloaded'});
+      assert.equal(await form.locator('[name="message"]').inputValue(),'','Only known papers fill the form');
+    }
+    console.log('PASS paper requests fill the form and WhatsApp message for all five articles');
     let requests=0;
     let mode='success';
     let release;
