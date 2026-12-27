@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const site='https://oshione2002.github.io/treasure-economics-portfolio/';
+const site='https://treasure-economics.vercel.app/';
 const redirects=['project.html','data-econometrics.html','research-writing.html'];
 const pages=fs.readdirSync(root).filter(file=>file.endsWith('.html'));
 assert.equal(pages.length,16);
