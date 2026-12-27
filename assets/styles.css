@@ -206,6 +206,8 @@ p{text-wrap:pretty}
 .enquiry-form .button:disabled{opacity:.65;cursor:wait}
 .form-honeypot{display:none!important}
 .form-hint,.form-note{font-size:17px;color:var(--muted)}
+.form-sent{display:none}
+.form-sent:target{display:block;font-weight:600}
 .form-status{padding:14px 16px;border-radius:4px;background:var(--panel)}
 .form-status:empty{display:none}
 .form-status[data-state="error"]{background:#fbe9e4;color:#7e2410}

@@ -37,10 +37,12 @@
 <main id="main" class="contact-page">
   <section class="band page-hero"><div class="shell"><h1>Let’s make the research question precise.</h1><p class="page-intro">Send the topic, the data you have and your deadline. I reply by email or phone.</p></div></section>
   <div class="shell contact-grid">
-    <form class="enquiry-form" data-contact-form action="https://formsubmit.co/talelume@gmail.com" method="POST" data-submit-url="https://formsubmit.co/ajax/talelume@gmail.com">
-      <input type="hidden" name="_subject" value="Portfolio research enquiry">
-      <input type="hidden" name="_template" value="table">
-      <div class="form-honeypot" aria-hidden="true"><label>Leave this field empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
+    <form class="enquiry-form" data-contact-form action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="354c92f0-67c6-4f54-b869-889b48e00842">
+      <input type="hidden" name="subject" value="Portfolio research enquiry">
+      <input type="hidden" name="from_name" value="Portfolio website">
+      <input type="hidden" name="redirect" value="https://treasurealelume.vercel.app/get-in-touch.html#sent">
+      <div class="form-honeypot" aria-hidden="true"><label>Leave this box unticked<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
       <div class="field-row">
         <label>Name<input name="name" autocomplete="name" maxlength="120" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
@@ -50,7 +52,7 @@
       <p class="form-hint" id="message-hint">Useful to include: scope, available data, current stage and deadline.</p>
       <button class="button" type="submit">Send enquiry</button>
       <p class="form-status" data-form-status role="status" aria-live="polite" aria-atomic="true"></p>
-      <noscript><p class="form-note">With JavaScript disabled, submission opens FormSubmit’s confirmation page; no email application is needed.</p></noscript>
+      <p class="form-sent" id="sent">Your enquiry has been submitted. Thank you. I will reply by email.</p>
     </form>
     <section class="direct-contact" aria-label="Contact details">
       <a class="contact-line" href="mailto:talelume@gmail.com"><span>Email</span><strong>talelume@gmail.com</strong></a>

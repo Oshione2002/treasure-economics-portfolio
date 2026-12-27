@@ -59,21 +59,18 @@ sticks below the navigation on wider screens and scrolls away on phones.
 
 ## Contact delivery
 
-The enquiry form posts to FormSubmit's AJAX endpoint for `talelume@gmail.com`.
-It stays on the contact page with JavaScript enabled, validates required fields,
-prevents concurrent submissions and preserves details on errors. No API key is
-embedded in the site. Without JavaScript, a normal POST uses FormSubmit's hosted
-confirmation page rather than opening an email application.
+The enquiry form posts to [Web3Forms](https://docs.web3forms.com/), which emails each
+message to the address its access key was created for. The key sits in a hidden field in
+`get-in-touch.html`. It is public by design; it only allows sending to that inbox. To send
+messages elsewhere, create a key for the new address and replace the value.
 
-The mailbox owner must click FormSubmit's one-time activation email before
-delivery is enabled (check spam too). Trigger activation with one clearly labelled
-test from the production contact page, then confirm a follow-up arrives in the inbox.
-An accepted HTTP response does not establish inbox delivery. Do not repeatedly send
-activation tests. The provider handles email delivery and spam checks; a honeypot
-is also included. There is no automatic retry or visitor autoresponder.
+With JavaScript the visitor stays on the page, required fields are checked, double
+submissions are blocked and details are kept if sending fails. Without it, the form posts
+normally and returns to `get-in-touch.html#sent`. That address must be on the same domain,
+so update it if the site moves. A hidden checkbox filters simple spam bots.
 
-FormSubmit documents a 30-day submission archive. Do not send confidential research
-data through this form. No submissions are stored in this repository.
+The free plan has a monthly message limit. Do not send confidential research data through
+the form. No submissions are stored in this repository.
 
 ## Checks
 

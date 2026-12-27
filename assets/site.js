@@ -13,9 +13,11 @@ function initContactForm(){
     }
     if(!form.reportValidity())return;
     const data=new FormData(form);
-    if(data.get('_honey'))return;
+    if(data.get('botcheck'))return;
     for(const key of ['name','email','message'])data.set(key,String(data.get(key)||'').trim());
-    data.set('_subject',`Portfolio enquiry: ${data.get('projectType')}`);
+    // The redirect is only for visitors without JavaScript.
+    data.delete('redirect');
+    data.set('subject',`Portfolio enquiry: ${data.get('projectType')}`);
     sending=true;
     button.disabled=true;
     button.textContent='Sending…';
@@ -25,18 +27,12 @@ function initContactForm(){
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),20000);
     try{
-      const response=await fetch(form.dataset.submitUrl,{
+      const response=await fetch(form.action,{
         method:'POST',body:data,headers:{Accept:'application/json'},signal:controller.signal,
       });
       const result=await response.json();
       if(!response.ok)throw new Error('Submission rejected');
-      // An activation response is not confirmation that an enquiry was emailed.
-      if(/activat|confirm.*email|verify.*email/i.test(result.message||'')){
-        status.dataset.state='error';
-        status.textContent='Email delivery is awaiting activation. Your enquiry has not been confirmed sent. Please contact Treasure directly using the details beside this form.';
-        return;
-      }
-      if(!(result.success===true||result.success==='true'))throw new Error('Submission rejected');
+      if(result.success!==true)throw new Error('Submission rejected');
       status.dataset.state='success';
       status.textContent='Your enquiry has been submitted. Thank you. I will reply by email.';
       form.reset();

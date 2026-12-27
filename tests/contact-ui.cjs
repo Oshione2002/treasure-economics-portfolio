@@ -27,10 +27,11 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
       console.log(`PASS ${width}px: contact link and details present; form options work; no overflow`);
     }
+    assert.match(await page.locator('[name="access_key"]').getAttribute('value'),/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,'A real Web3Forms key is set');
     const form=page.locator('[data-contact-form]');
     const status=page.locator('[data-form-status]');
     const button=form.locator('[type="submit"]');
-    const endpoint='https://formsubmit.co/ajax/talelume@gmail.com';
+    const endpoint='https://api.web3forms.com/submit';
     let requests=0;
     let mode='success';
     let release;
@@ -39,12 +40,13 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
       const body=route.request().postData();
       assert.ok(body.includes('Portfolio enquiry: Econometric analysis'));
       assert.ok(body.includes('Research test details'));
+      assert.ok(body.includes('name="access_key"'));
+      assert.ok(!body.includes('name="redirect"'),'Script submissions never redirect');
       if(mode==='pending')await new Promise(resolve=>{release=resolve;});
       if(mode==='network')return route.abort();
       if(mode==='invalid')return route.fulfill({status:200,body:'not JSON'});
       const failure=mode==='failure';
-      const activation=mode==='activation';
-      await route.fulfill({status:failure?503:200,contentType:'application/json',body:JSON.stringify({success:failure||activation?'false':'true',message:activation?"This form needs Activation. We've sent you an email containing an 'Activate Form' link.":'Form submitted successfully'})});
+      await route.fulfill({status:failure?500:200,contentType:'application/json',body:JSON.stringify({success:mode==='success'||mode==='pending',message:'Test response'})});
     });
     const url=page.url();
     const fill=async()=>{
@@ -76,14 +78,13 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
     await page.waitForFunction(()=>document.querySelector('[data-form-status]').dataset.state==='success');
     assert.equal(page.url(),url,'No navigation or email app handoff');
     assert.equal(await form.locator('[name="message"]').inputValue(),'');
-    for(const scenario of ['failure','network','invalid','activation']){
+    for(const scenario of ['failure','network','invalid','rejected']){
       mode=scenario;
       await fill();
       await button.click();
       await page.waitForFunction(()=>document.querySelector('[data-form-status]').dataset.state==='error');
       assert.equal(await form.locator('[name="message"]').inputValue(),'Research test details');
       assert.equal(await button.isEnabled(),true);
-      if(scenario==='activation')assert.match(await status.textContent(),/awaiting activation/);
       assert.equal(page.url(),url);
     }
     // Shorten only the controller timeout in this test; do not wait 20 seconds.
@@ -101,10 +102,14 @@ const base=process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/';
     const fallback=await noJs.newPage();
     await fallback.goto(new URL('get-in-touch.html',base).href,{waitUntil:'domcontentloaded'});
     assert.equal(await fallback.locator('form').getAttribute('method'),'POST');
-    assert.equal(await fallback.locator('form').getAttribute('action'),'https://formsubmit.co/talelume@gmail.com');
-    assert.match(await fallback.locator('noscript').textContent(),/no email application/);
+    assert.equal(await fallback.locator('form').getAttribute('action'),'https://api.web3forms.com/submit');
+    const redirect=await fallback.locator('[name="redirect"]').getAttribute('value');
+    assert.equal(redirect,await fallback.locator('link[rel="canonical"]').getAttribute('href')+'#sent');
+    assert.equal(await fallback.locator('#sent').isVisible(),false);
+    await fallback.goto(new URL('get-in-touch.html#sent',base).href);
+    assert.equal(await fallback.locator('#sent').isVisible(),true,'Confirmation without JavaScript');
     await noJs.close();
-    console.log('PASS direct delivery UI: validation, pending/duplicate guard, success/reset, error retention, activation, timeout, no navigation, no-JS POST');
+    console.log('PASS direct delivery UI: validation, pending/duplicate guard, success/reset, error retention, rejection, timeout, no navigation, no-JS POST');
   }finally{
     await browser.close();
   }
