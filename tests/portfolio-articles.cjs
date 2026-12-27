@@ -64,21 +64,18 @@ for(const [slug,tables,images,caveat] of posts){
   const nav=html.match(/<nav class="article-contents"[\s\S]*?<\/nav>/)[0];
   assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),sections);
   assert.deepEqual([...html.matchAll(/<option value="([^"]+)">/g)].map(m=>m[1]),sections);
-  const chartHashes=[];
-  // Figure 1 of the wage article is redrawn on the page; its original PNG stays linked and unchanged.
-  if(slug.startsWith('minimum'))chartHashes.push(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'assets/articles',slug,'figure-1.png'))).digest('hex'));
-  for(const [,src,alt,width,height] of html.matchAll(/<img src="([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)"/g)){
-    const data=fs.readFileSync(path.join(root,src));
-    assert.equal(data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-    assert.equal(data.readUInt32BE(16),Number(width));assert.equal(data.readUInt32BE(20),Number(height));assert.ok(alt.length>20);
-    figures++;
-    chartHashes.push(crypto.createHash('sha256').update(data).digest('hex'));
-  }
-  for(const hash of chartHashes)assert.ok(source.figures.includes(hash),'Charts are source-identical');
+  // Charts are drawn on the page in the site's own fonts and colours, never as pictures.
+  assert.doesNotMatch(html,/<img\b/);
+  const charts=[...html.matchAll(/<figure\b[^>]*><p class="chart-title">[^<]+<\/p>\s*<svg class="chart" viewBox="[^"]+" role="img" aria-label="([^"]+)">[\s\S]*?<\/svg>\s*<figcaption>Figure (\d)\. /g)];
+  assert.deepEqual(charts.map(m=>Number(m[2])),Array.from({length:images},(_,i)=>i+1),'Numbered charts');
+  for(const [,label] of charts)assert.ok(/\d/.test(label)&&label.length>60,'Chart values are described in text');
+  figures+=charts.length;
   for(const id of ['research-question','implications'])assert.ok(ids.includes(id),'Retain old section link '+id);
-  console.log('PASS '+slug+': sections, source caveat, '+tables+' accessible tables, '+images+' PNG figures, navigation and private-file boundary');
+  console.log('PASS '+slug+': sections, source caveat, '+tables+' accessible tables, '+images+' drawn charts, navigation and private-file boundary');
 }
-assert.equal(figures,8);
+assert.equal(figures,9);
+const original=fs.readFileSync(path.join(root,'assets/articles/minimum-wage-employment-informality/figure-1.png'));
+assert.ok(fullPapers['minimum-wage-employment-informality'].figures.includes(crypto.createHash('sha256').update(original).digest('hex')),'Linked original chart is source-identical');
 const p08=fs.readFileSync(path.join(root,'article-generative-ai-graduate-jobs.html'),'utf8');
 assert.match(p08,/Weekly-hours model: N = 4,530; 3,561 household clusters/);
 assert.match(p08,/Both earnings models: N = 2,025; 1,632 household clusters, restricted to 2024 Q3–Q4/);

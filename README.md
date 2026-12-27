@@ -154,19 +154,22 @@ opens with a short brief (the question, the finding, what it can't show) and key
 | Minimum wage | Figures 1 and 2 | Table 3 |
 | AI and graduate jobs | Figures 2 and 3 | Table 4 |
 
-Charts and tables are renumbered on the page. The figure files keep the paper's numbers.
-The minimum-wage Figure 1 is redrawn as an inline SVG, spaced by calendar quarter so the
-missing Q4 2023 is visible; the original chart is linked from its caption.
+Charts and tables are renumbered on the page. Every chart is an inline SVG (`.chart` in
+`assets/styles.css`) that uses the site's fonts and colours in light and dark mode. Values
+come from the papers' tables and text and from the Stata results files, never from reading
+the pictures. The food-price intervals for the earlier basket were recalculated from the
+analysis dataset with the paper's own model, which also reproduces the published estimates.
+The first minimum-wage chart still links to its original Stata version.
 
 **Request full paper** appears at the top and end of each page. It opens
 `get-in-touch.html?paper=<article>`, which fills in the enquiry type and the paper's title
 for both the form and WhatsApp. Titles are listed in `fullPapers` in `assets/site.js`.
 Papers are sent by hand; no paper is stored on the site.
 
-Table cells and chart files match the full papers. Website-only differences: p-values of
+Table cells match the full papers. Website-only differences: p-values of
 0.000 show as <0.001, the minimum-wage tables write ₦70,000, and the AI table gives separate
 sample sizes for each model. `tests/portfolio-full-paper-manifest.json` records the full set,
-and `node tests/portfolio-articles.cjs` checks the kept tables and charts against it.
+and `node tests/portfolio-articles.cjs` checks the kept tables against it.
 
 Word files, full papers, datasets, Stata logs and replication packages stay outside the
 public repository. No publication or peer-review status is asserted.
@@ -186,8 +189,7 @@ prevents reading or switching. Without JavaScript, the original light site remai
 readable and no non-functional theme button is shown.
 
 Colours are CSS variables defined at the top of `assets/styles.css`; `assets/theme.css`
-only gives them dark values and must stay the last stylesheet. Source charts and photos
-are never recoloured. `tests/theme.cjs` checks theme behaviour and that every text colour
+only gives them dark values and must stay the last stylesheet. Photos are never recoloured. `tests/theme.cjs` checks theme behaviour and that every text colour
 pair reaches 4.5:1 contrast in both modes.
 
 ## Fonts and sharing image
