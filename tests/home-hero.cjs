@@ -1,4 +1,4 @@
-// Checks the homepage against the article tables it quotes, then its layout.
+// Checks the homepage against the paper it quotes, then its layout.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -8,10 +8,11 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const home=read('index.html');
 const wage=read('article-minimum-wage-employment-informality.html');
 const points=html=>[...html.matchAll(/<title>(Q\d) (\d{4}): ([\d.]+)%<\/title>/g)].map(([,quarter,year,value])=>[year+quarter,value+'%']);
-const table=[...wage.matchAll(/<th scope="row">(\d{4}Q\d)<\/th><td>[\d,]+<\/td><td>([\d.]+%)<\/td>/g)].map(([,quarter,value])=>[quarter,value]);
+// Table 1 of the full minimum-wage paper: share of monthly-paid employees below ₦70,000.
+const table=Object.entries({'2022Q4':'72.9%','2023Q1':'66.1%','2023Q2':'64.5%','2023Q3':'60.5%','2024Q1':'61.9%','2024Q2':'60.1%','2024Q3':'55.1%','2024Q4':'52.9%','2025Q1':'48.5%','2025Q2':'45.0%'});
 assert.equal(table.length,10);
-assert.deepEqual(points(home),table,'Homepage chart matches Table 1 of the wage article');
-assert.deepEqual(points(wage),table,'Figure 1 matches Table 1 of the wage article');
+assert.deepEqual(points(home),table,'Homepage chart matches Table 1 of the full wage paper');
+assert.deepEqual(points(wage),table,'Figure 1 matches Table 1 of the full wage paper');
 assert.match(home,/No survey data for Q4 2023/);
 assert.match(wage,/href="assets\/articles\/minimum-wage-employment-informality\/figure-1\.png"/,'Original chart stays available');
 const url=new URL('index.html',process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/').href;
@@ -32,6 +33,6 @@ const url=new URL('index.html',process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1
       assert.equal(new Set(names).size,4,'Study links are distinguishable');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS homepage: chart values match the article table, four findings, four studies, visible menu, no overflow at four widths');
+    console.log('PASS homepage: chart values match the full paper, four findings, four studies, visible menu, no overflow at four widths');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

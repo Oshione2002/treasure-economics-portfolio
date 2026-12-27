@@ -5,17 +5,18 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const crypto=require('node:crypto');
 const fullPapers=require('./portfolio-full-paper-manifest.json');
+const site=fs.readFileSync(path.join(root,'assets/site.js'),'utf8');
 function decode(value){
   return value.replace(/&#(?:x([0-9a-f]+)|(\d+));/gi,(_,hex,decimal)=>String.fromCodePoint(parseInt(hex||decimal,hex?16:10)))
     .replace(/&(?:amp|lt|gt|quot|apos|nbsp);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&nbsp;':' '})[m]);
 }
 function plain(value){return decode(value.replace(/<br\s*\/?>/gi,' ').replace(/<[^>]+>/g,'')).replace(/\s+/gu,' ').trim();}
 const posts=[
-  ['electricity-reliability-small-firms',7,3,/conditional associations rather than causal estimates/],
-  ['food-prices-household-nutrition',5,4,/4\.235 to 3\.938/],
-  ['graduate-qualification-mismatch',8,3,/F\(1, 934\) = 3\.40, p = \.0655/],
-  ['minimum-wage-employment-informality',7,5,/do not estimate the reform(?:&#x27;|&#39;|’)s total national effect/],
-  ['generative-ai-graduate-jobs',4,4,/should not be interpreted as evidence about GenAI adoption, displacement, or changes in employment/],
+  ['electricity-reliability-small-firms',1,2,/conditional association, not a causal effect/],
+  ['food-prices-household-nutrition',1,1,/4\.235 to 3\.938/],
+  ['graduate-qualification-mismatch',1,2,/not significant at the 5% level \(p = 0\.0655\)/],
+  ['minimum-wage-employment-informality',1,2,/do not estimate the reform(?:&#x27;|&#39;|’)s total national effect/],
+  ['generative-ai-graduate-jobs',1,2,/should not be interpreted as evidence about GenAI adoption, displacement, or changes in employment/],
 ];
 let figures=0;
 for(const [slug,tables,images,caveat] of posts){
@@ -39,11 +40,18 @@ for(const [slug,tables,images,caveat] of posts){
     const expected=source.tables.find(t=>t.sha256===hash);
     assert.ok(expected,'Complete source table cells: '+plain(table.match(/<caption>([\s\S]*?)<\/caption>/)[1]));
     assert.equal(rows.length,expected.rows);assert.equal(rows[0].length,expected.columns);
-    if(['electricity-reliability-small-firms','graduate-qualification-mismatch'].includes(slug))assert.equal(plain(table.match(/<caption>([\s\S]*?)<\/caption>/)[1]),expected.caption);
+    // Tables are renumbered on the page, so compare the caption without its number.
+    const caption=value=>plain(value).replace(/^Table \w+\. /,'');
+    if(['electricity-reliability-small-firms','graduate-qualification-mismatch'].includes(slug))assert.equal(caption(table.match(/<caption>([\s\S]*?)<\/caption>/)[1]),caption(expected.caption));
+    for(const note of expected.notes||[])assert.ok(plain(html).includes(note.replace(/\s+/gu,' ').trim()),'Complete source note for '+expected.caption);
     hashes.push(hash);
   }
-  assert.deepEqual(hashes.sort(),source.tables.map(t=>t.sha256).sort(),'Every full-paper table retained exactly once');
-  for(const table of source.tables)for(const note of table.notes||[])assert.ok(plain(html).includes(note.replace(/\s+/gu,' ').trim()),'Complete source note for '+table.caption);
+  assert.equal(new Set(hashes).size,hashes.length,'No table shown twice');
+  assert.equal((html.match(new RegExp('href="get-in-touch\\.html\\?paper='+slug+'"','g'))||[]).length,2,'Request button at the top and end');
+  const paper=plain(html.match(/<cite>([\s\S]*?)<\/cite>/)[1]);
+  assert.ok(site.includes(`'${slug}':'${paper}'`),'Contact form uses the same paper title');
+  const words=plain(html.match(/<article class="article-detail-copy"[\s\S]*?<section id="references"/)[0].replace(/<figure[\s\S]*?<\/figure>|<table[\s\S]*?<\/table>/g,' ').replace(/<[^>]+>/g,' ')).split(' ').length;
+  assert.ok(words<1000,'Summary length: '+words);
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'Unique IDs');
   for(const [,href] of html.matchAll(/\bhref="([^"]+)"/g)){
@@ -51,7 +59,7 @@ for(const [slug,tables,images,caveat] of posts){
     else if(!/^(?:https?:|mailto:|tel:)/.test(href))assert.ok(fs.existsSync(path.join(root,href.split(/[?#]/)[0])),'Valid local link '+href);
   }
   const sections=[...html.matchAll(/<section id="([^"]+)"[^>]*data-article-section>/g)].map(m=>m[1]);
-  assert.deepEqual(sections,['introduction','research-question','data-and-methodology','findings-and-discussion','implications','limitations','conclusion','references']);
+  assert.deepEqual(sections,['introduction','data-and-methodology','findings-and-discussion','limitations','conclusion','references']);
   for(const id of require('./portfolio-article-bookmarks.json')[slug])assert.ok(ids.includes(id),'Retain old bookmark '+id);
   const nav=html.match(/<nav class="article-contents"[\s\S]*?<\/nav>/)[0];
   assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),sections);
@@ -66,10 +74,11 @@ for(const [slug,tables,images,caveat] of posts){
     figures++;
     chartHashes.push(crypto.createHash('sha256').update(data).digest('hex'));
   }
-  assert.deepEqual(chartHashes.sort(),[...source.figures].sort(),'Every full-paper chart is source-identical');
+  for(const hash of chartHashes)assert.ok(source.figures.includes(hash),'Charts are source-identical');
+  for(const id of ['research-question','implications'])assert.ok(ids.includes(id),'Retain old section link '+id);
   console.log('PASS '+slug+': sections, source caveat, '+tables+' accessible tables, '+images+' PNG figures, navigation and private-file boundary');
 }
-assert.equal(figures,18);
+assert.equal(figures,8);
 const p08=fs.readFileSync(path.join(root,'article-generative-ai-graduate-jobs.html'),'utf8');
 assert.match(p08,/Weekly-hours model: N = 4,530; 3,561 household clusters/);
 assert.match(p08,/Both earnings models: N = 2,025; 1,632 household clusters, restricted to 2024 Q3–Q4/);
@@ -77,7 +86,7 @@ assert.match(p08,/Exposure models: N = 4,734; 3,682 household clusters/);
 for(const slug of ['minimum-wage-employment-informality','generative-ai-graduate-jobs']){
   const html=fs.readFileSync(path.join(root,'article-'+slug+'.html'),'utf8');
   assert.doesNotMatch(html,/<td>0\.000<\/td>/);
-  assert.ok((html.match(/<td>&lt;0\.001<\/td>/g)||[]).length >= (slug.startsWith('minimum')?2:1));
+  assert.ok((html.match(/<td>&lt;0\.001<\/td>/g)||[]).length >= 1);
 }
 const mismatch=fs.readFileSync(path.join(root,'article-graduate-qualification-mismatch.html'),'utf8');
 assert.match(mismatch,/repeated cross-sections do not follow the same workers/);

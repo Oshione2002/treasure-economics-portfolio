@@ -62,3 +62,10 @@
   .article-detail-copy h2{font-size:27px}
 }
 .article-detail-layout .next-study{margin-top:48px}
+.paper-request-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:28px 0}
+.paper-request-top span{font-size:17px;color:var(--muted)}
+.paper-request{margin-top:56px;padding:28px;border-left:4px solid var(--accent);background:var(--panel);font-family:var(--sans);font-size:18px}
+.paper-request h2{margin-bottom:10px;font-size:24px}
+.paper-request .button{overflow-wrap:normal}
+.paper-request+section{margin-top:56px}
+@media print{.paper-request-top,.paper-request .button{display:none}}

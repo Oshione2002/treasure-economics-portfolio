@@ -1,3 +1,21 @@
+// Papers a visitor can ask for, by the slug used in get-in-touch.html?paper=...
+const fullPapers={
+  'electricity-reliability-small-firms':'Beyond Access: Electricity Reliability and Small Firm Performance in Nigeria',
+  'food-prices-household-nutrition':'Eating Less or Eating Differently? Household Responses to Food Price Inflation in Nigeria',
+  'graduate-qualification-mismatch':'Education Without Appropriate Employment: Qualification Mismatch and Earnings Among Nigerian Graduates, 2024–2025',
+  'minimum-wage-employment-informality':'Who Benefits from a Higher Minimum Wage? Employment, Hours and Informal-Sector Spillovers in Nigeria',
+  'generative-ai-graduate-jobs':'Which Graduate Jobs Are Most Exposed to Generative AI?',
+};
+
+function initPaperRequest(){
+  const form=document.querySelector('[data-contact-form]');
+  const slug=new URLSearchParams(window.location.search).get('paper');
+  if(!form||!Object.hasOwn(fullPapers,slug))return;
+  form.elements.projectType.value='Full paper request';
+  form.elements.message.value=`Please send me the full paper: “${fullPapers[slug]}”`;
+  form.querySelector('#message-hint').textContent='You can send this as it is, or add why the paper interests you.';
+}
+
 function initContactForm(){
   const form=document.querySelector('[data-contact-form]');
   if(!form)return;
@@ -107,6 +125,8 @@ function initWorkFilters(){
 
 document.addEventListener('DOMContentLoaded',()=>{
   initContactForm();
+  // Before WhatsApp, so the chat message includes the paper.
+  initPaperRequest();
   initWhatsApp();
   initWorkFilters();
 });
