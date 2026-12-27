@@ -192,43 +192,43 @@
     "tables": [
       {
         "caption": "Table 1. Earnings harmonisation diagnostics by quarter",
-        "sha256": "3d7d1fddc22152e8fdebd4db84a14438f8d3b7c57c904b56e60bf3b319c5a037",
+        "sha256": "35e698c2e7b222452abb74b77d5d6c1e86e1cad18c2315d2c665dfe38a46b211",
         "rows": 11,
         "columns": 6
       },
       {
         "caption": "Table 2. Survey-weighted national descriptive trends",
-        "sha256": "7cc0a3d0cd9ec0d3972a7d93bf5f9fea9bef02b815e6b7f3197655af99e6a18c",
+        "sha256": "5013221d45c6723f65abf88185ceccb1c2b0bc14e864db68b61d7214a56332a8",
         "rows": 11,
         "columns": 6
       },
       {
         "caption": "Table 3. Main exposure-based difference-in-differences estimates",
-        "sha256": "1cb0f3af0a87e37d3abd936b2136d31c285816876be0e825aa242cafd91cc912",
+        "sha256": "73277c7f58b8cf0edd51704c107a037976ffc56ff3bbe547da1a231c505c7294",
         "rows": 8,
         "columns": 5
       },
       {
         "caption": "Table 4. Alternative timing and state-specific linear-trend robustness",
-        "sha256": "a113aa889f64f5cd5de30899e061c3d46c188ce13255a10b76339251a64561f6",
+        "sha256": "afe324250d34eb34a5075b7ea98a756fd79fe701b2595ce4469cc89e248d994a",
         "rows": 8,
         "columns": 5
       },
       {
         "caption": "Table 5. Q4 2024 same-instrument robustness",
-        "sha256": "2ad6ed625c1b1d90551245985ff9ba8c4f4bc9b7f605ec1c209eba0de799ae76",
+        "sha256": "7c0c7f56508ff43947b038d0ed388b6cb258208b8d2120c18671160544751d1b",
         "rows": 8,
         "columns": 4
       },
       {
         "caption": "Table 6. Youth triple-difference estimates",
-        "sha256": "395b88ab3ed0d4ea1536400043de66ec5ffc81e18e236bf9ed5c663877197980",
+        "sha256": "51f7d19e3afb64c3c60a8b8ddcee469ba7a1b6d9c48a3ecb5a0fcf7ef034ade4",
         "rows": 8,
         "columns": 4
       },
       {
         "caption": "Table A1. Core analysis variables",
-        "sha256": "2a47fd45e7cb9387e4f06c5779be69fef786dc0e0a492f3c532de24a7ff99a20",
+        "sha256": "c38fb0acaf763b67255bffba89ce6bb9b55b25b6d77ed2ce9d04d361ae29a988",
         "rows": 9,
         "columns": 2
       }

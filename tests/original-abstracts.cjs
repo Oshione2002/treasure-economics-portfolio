@@ -54,9 +54,9 @@ const nextItems={
           await page.waitForURL(new URL(href,base).href);
           await page.waitForLoadState('domcontentloaded');
           if(javaScriptEnabled&&href.startsWith('research.html')){
-            const type=href.includes('type=article')?'article':'research';
+            const type=href.includes('type=article')?'article':'all';
             await page.waitForFunction(type=>document.querySelector('[data-filter-type="'+type+'"]').getAttribute('aria-pressed')==='true',type);
-            assert.equal(await page.locator('.work-card:visible').count(),type==='article'?6:3);
+            assert.equal(await page.locator('.work-card:visible').count(),type==='article'?6:9);
           }else assert.equal(await page.locator('h1').count(),1);
         }
         console.log('PASS abstract wording, separate keywords, all contributions, category-correct keyboard navigation '+width+'px, JS '+javaScriptEnabled);

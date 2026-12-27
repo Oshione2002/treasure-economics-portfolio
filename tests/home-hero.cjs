@@ -1,31 +1,37 @@
-// Buildless checks for the homepage hero. Browser layout checks are separate.
+// Checks the homepage against the article tables it quotes, then its layout.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
-const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const about=fs.readFileSync(path.join(root,'about.html'),'utf8');
-const css=fs.readFileSync(path.join(root,'assets/home-hero.css'),'utf8');
-assert.equal((home.match(/href="assets\/home-hero\.css"/g)||[]).length,1);
-assert.ok(home.indexOf('assets/styles.css')<home.indexOf('assets/home-hero.css'));
-assert.ok(home.indexOf('assets/home-hero.css')<home.indexOf('assets/theme.css'));
-const hero=home.match(/<section class="home-hero">([\s\S]*?)<\/section>/)[1];
-assert.doesNotMatch(hero,/<figure|<img|portrait/,'Home no longer repeats the About portrait');
-assert.match(hero,/<h1>/);assert.match(hero,/href="research.html">View selected work/);
-assert.match(hero,/href="assets\/Treasure-Alelume-CV.pdf">Download CV/);
-assert.match(about,/class="about-portrait"/);assert.match(about,/treasure-alelume-portrait\.webp/);
-assert.match(css,/\.home-page \.home-hero\{[\s\S]*?background-image:var\(--hero-wash\),url\("home-research-desk-light.webp"\)/);
-assert.match(css,/html\[data-theme="dark"\] \.home-page \.home-hero\{[\s\S]*?url\("home-research-desk-dark.webp"\)/);
-assert.match(css,/background-color:var\(--hero-surface\)/,'Fallback if decorative image fails');
-assert.match(css,/@media\(max-width:760px\)/);assert.match(css,/\.hero-copy\{width:100%/);
-assert.match(css,/\.hero-layout\{display:block;min-height:0\}/,'No empty portrait column or fixed tall hero');
-assert.match(css,/:focus-visible/);assert.doesNotMatch(css,/--(?:signal|blue)\s*:|filter\s*:/,'Preserve brand colours and source images');
-for(const mode of ['light','dark']){
-  const image=fs.readFileSync(path.join(root,`assets/home-research-desk-${mode}.webp`));
-  assert.equal(image.toString('ascii',0,4),'RIFF');assert.equal(image.toString('ascii',8,12),'WEBP');
-  assert.ok(image.length<500000,'Optimized hero image stays below 500 KB');
-}
-for(const page of fs.readdirSync(root).filter(file=>file.endsWith('.html')&&file!=='index.html')){
-  assert.doesNotMatch(fs.readFileSync(path.join(root,page),'utf8'),/assets\/home-hero\.css/,page+' stays unchanged');
-}
-console.log('PASS light/dark backgrounds, preserved About portrait and Home links, scoped responsive styles, focus states, image fallback and asset sizes');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const home=read('index.html');
+const wage=read('article-minimum-wage-employment-informality.html');
+const points=html=>[...html.matchAll(/<title>(Q\d) (\d{4}): ([\d.]+)%<\/title>/g)].map(([,quarter,year,value])=>[year+quarter,value+'%']);
+const table=[...wage.matchAll(/<th scope="row">(\d{4}Q\d)<\/th><td>[\d,]+<\/td><td>([\d.]+%)<\/td>/g)].map(([,quarter,value])=>[quarter,value]);
+assert.equal(table.length,10);
+assert.deepEqual(points(home),table,'Homepage chart matches Table 1 of the wage article');
+assert.deepEqual(points(wage),table,'Figure 1 matches Table 1 of the wage article');
+assert.match(home,/No survey data for Q4 2023/);
+assert.match(wage,/href="assets\/articles\/minimum-wage-employment-informality\/figure-1\.png"/,'Original chart stays available');
+const url=new URL('index.html',process.env.PORTFOLIO_TEST_URL||'http://127.0.0.1:8003/').href;
+(async()=>{
+  const browser=await chromium.launch({channel:process.env.PORTFOLIO_BROWSER||'msedge',headless:true});
+  try{
+    const page=await browser.newPage();
+    const errors=[];page.on('pageerror',error=>errors.push(error.message));
+    for(const width of [1440,820,390,320]){
+      await page.setViewportSize({width,height:900});
+      await page.goto(url);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`No overflow at ${width}px`);
+      assert.equal(await page.locator('.finding').count(),4);
+      assert.equal(await page.locator('.study').count(),4);
+      assert.equal(await page.getByRole('link',{name:'See the work'}).getAttribute('href'),'research.html');
+      for(const name of ['Work','About','Contact','CV (PDF)'])assert.equal(await page.locator('.nav-links').getByRole('link',{name,exact:true}).isVisible(),true,'Menu visible without a toggle');
+      const names=await page.locator('.finding .text-link').evaluateAll(links=>links.map(link=>link.getAttribute('aria-label')));
+      assert.equal(new Set(names).size,4,'Study links are distinguishable');
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS homepage: chart values match the article table, four findings, four studies, visible menu, no overflow at four widths');
+  }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

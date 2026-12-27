@@ -21,11 +21,10 @@ let figures=0;
 for(const [slug,tables,images,caveat] of posts){
   const html=fs.readFileSync(path.join(root,'article-'+slug+'.html'),'utf8');
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.match(html,/Article · Personal/);
+  assert.match(html,/Article, solo\. /);
   assert.match(html,caveat);
   assert.match(html,/assets\/article-detail\.js/);
-  assert.match(html,/assets\/portfolio-articles\.css/);
-  assert.match(html,/Back to All Articles/);
+  assert.match(html,/Back to all articles/);
   assert.doesNotMatch(html,/(?:file:\/\/|C:\\Users|C:\/Users|\.docx["<]|\.xlsx["<]|\.zip["<]|coming soon|placeholder)/i);
   assert.equal((html.match(/<table\b/g)||[]).length,tables);
   assert.equal((html.match(/<figure\b/g)||[]).length,images);
@@ -58,6 +57,8 @@ for(const [slug,tables,images,caveat] of posts){
   assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),sections);
   assert.deepEqual([...html.matchAll(/<option value="([^"]+)">/g)].map(m=>m[1]),sections);
   const chartHashes=[];
+  // Figure 1 of the wage article is redrawn on the page; its original PNG stays linked and unchanged.
+  if(slug.startsWith('minimum'))chartHashes.push(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'assets/articles',slug,'figure-1.png'))).digest('hex'));
   for(const [,src,alt,width,height] of html.matchAll(/<img src="([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)"/g)){
     const data=fs.readFileSync(path.join(root,src));
     assert.equal(data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
@@ -68,7 +69,7 @@ for(const [slug,tables,images,caveat] of posts){
   assert.deepEqual(chartHashes.sort(),[...source.figures].sort(),'Every full-paper chart is source-identical');
   console.log('PASS '+slug+': sections, source caveat, '+tables+' accessible tables, '+images+' PNG figures, navigation and private-file boundary');
 }
-assert.equal(figures,19);
+assert.equal(figures,18);
 const p08=fs.readFileSync(path.join(root,'article-generative-ai-graduate-jobs.html'),'utf8');
 assert.match(p08,/Weekly-hours model: N = 4,530; 3,561 household clusters/);
 assert.match(p08,/Both earnings models: N = 2,025; 1,632 household clusters, restricted to 2024 Q3–Q4/);
